@@ -8,7 +8,7 @@ import streamlit as st
 st.set_page_config(
     page_title="ISU Protocol Analyzer", page_icon="⛸️", layout="wide"
 )
-st.title("⛸️ ISU Figure Skating Protocol Analyzer")
+st.title("ISU Figure Skating Protocol Analyzer")
 st.write(
     "Upload an official ISU *Judges Details per Skater* PDF to inspect the full leaderboard, technical elements, Program Components (PCS), and Head-to-Head skater comparisons."
 )
@@ -134,7 +134,7 @@ if uploaded_file is not None:
 
         st.divider()
 
-        st.header("⚔️ Head-to-Head Skater Comparison")
+        st.header("Skater Comparison")
         skaters_list = list(df_summary["Skater"].unique())
 
         if len(skaters_list) >= 2:
@@ -273,7 +273,7 @@ if uploaded_file is not None:
                 )
 
         st.divider()
-        st.header("🎨 All Skaters: Program Components (PCS)")
+        st.header("All Skaters: Program Components (PCS)")
         if not df_pcs.empty:
             st.dataframe(df_pcs, use_container_width=True, hide_index=True)
 
