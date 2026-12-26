@@ -33,7 +33,6 @@ def parse_isu_pdf(file):
             for line in text.split("\n"):
                 line = line.strip()
 
-                # 1. Zaglavlje klizača (Rank, Name, Nation, Starting Number, TSS, TES, PCS, Deductions)
                 match_skater = re.match(
                     r"^(\d+)\s+([A-Za-z\s\-\']+?)\s+([A-Z0-9]{3,4})\s+(\d+)\s+(\d+\.\d{2})\s+(\d+\.\d{2})\s+(\d+\.\d{2})\s+(-?\d+\.\d{2})$",
                     line,
@@ -60,7 +59,6 @@ def parse_isu_pdf(file):
                     })
                     continue
 
-                # 2. Tehnički elementi (skokovi, piruete, koraci)
                 match_element = re.match(
                     r"^(\d+)\s+([A-Za-z0-9\+<>!*q]+)\s+(?:[A-Za-z<>!*q]+\s+)?(\d+\.\d{2})\s+(?:x\s+)?(-?\d+\.\d{2})\s+((?:-?\d\s+){9})(\d+\.\d{2})$",
                     line,
@@ -80,7 +78,6 @@ def parse_isu_pdf(file):
                     })
                     continue
 
-                # 3. Program Components (Composition, Presentation, Skating Skills)
                 match_pcs = re.match(
                     r"^(Composition|Presentation|Skating Skills)\s+\d+\.\d{2}\s+(?:(?:\d+\.\d{2}\s+){9})(\d+\.\d{2})$",
                     line,
@@ -90,7 +87,7 @@ def parse_isu_pdf(file):
                     comp_avg = float(match_pcs.group(2))
                     current_pcs[comp_name] = comp_avg
 
-                    if len(current_pcs) == 4:  # Skater + sve 3 komponente
+                    if len(current_pcs) == 4:
                         pcs_data.append(current_pcs.copy())
 
     return (
@@ -112,7 +109,6 @@ if uploaded_file is not None:
             f"Loaded {len(df_summary)} skaters and {len(df_elements)} executed elements!"
         )
 
-        # --- 1. UKUPNI POREDAK (LEADERBOARD) ---
         st.header("🏆 Event Leaderboard & Score Breakdown")
         col_lead1, col_lead2 = st.columns([1.2, 1])
 
@@ -138,7 +134,6 @@ if uploaded_file is not None:
 
         st.divider()
 
-        # --- 2. HEAD-TO-HEAD USPOREDBA DVIJU KLIZAČICA ---
         st.header("⚔️ Head-to-Head Skater Comparison")
         skaters_list = list(df_summary["Skater"].unique())
 
@@ -187,7 +182,6 @@ if uploaded_file is not None:
                 f"{sum_a['Components (PCS)'] - sum_b['Components (PCS)']:+.2f} vs B",
             )
 
-            # Usporedni graf po kategorijama + Program Components
             comp_col1, comp_col2 = st.columns(2)
 
             with comp_col1:
@@ -258,35 +252,35 @@ if uploaded_file is not None:
                     ax_pcs.grid(axis="y", linestyle="--", alpha=0.6)
                     st.pyplot(fig_pcs)
 
-            # Tablice elemenata jedna pored druge
             el_col1, el_col2 = st.columns(2)
             with el_col1:
                 st.markdown(f"**Elements: {skater_a}**")
                 st.dataframe(
                     df_elements[df_elements["Skater"] == skater_a].drop(
                         columns=["Skater"]
-),
-use_container_width=True,
-hide_index=True,
-)
-with el_col2:
-st.markdown(f"Elements: {skater_b}")
-st.dataframe(
-df_elements[df_elements["Skater"] == skater_b].drop(
-columns=["Skater"]
-),
-use_container_width=True,
-hide_index=True,
-)
-st.divider()
-# --- 3. SVE KOMPONENTE PROGRAMA I PREUZIMANJE ---
-st.header("🎨 All Skaters: Program Components (PCS)")
-if not df_pcs.empty:
-st.dataframe(df_pcs, use_container_width=True, hide_index=True)
-csv = df_elements.to_csv(index=False).encode("utf-8")
-st.download_button(
-"Download All Executed Elements (CSV)",
-data=csv,
-file_name="isu_protocol_elements.csv",
-mime="text/csv",
-)
+                    ),
+                    use_container_width=True,
+                    hide_index=True,
+                )
+            with el_col2:
+                st.markdown(f"**Elements: {skater_b}**")
+                st.dataframe(
+                    df_elements[df_elements["Skater"] == skater_b].drop(
+                        columns=["Skater"]
+                    ),
+                    use_container_width=True,
+                    hide_index=True,
+                )
+
+        st.divider()
+        st.header("🎨 All Skaters: Program Components (PCS)")
+        if not df_pcs.empty:
+            st.dataframe(df_pcs, use_container_width=True, hide_index=True)
+
+        csv = df_elements.to_csv(index=False).encode("utf-8")
+        st.download_button(
+            "Download All Executed Elements (CSV)",
+            data=csv,
+            file_name="isu_protocol_elements.csv",
+            mime="text/csv",
+        )
